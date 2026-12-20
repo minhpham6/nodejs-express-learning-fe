@@ -1,9 +1,6 @@
-function Post({ post, onDelete }) {
+function Post({ post, onEdit, onDelete }) {
     function handleView() {
         console.log(post);
-    }
-    function handleEdit() {
-        console.log(post.title);
     }
 
     return (
@@ -12,7 +9,7 @@ function Post({ post, onDelete }) {
             <p>{post.author}</p>
             <p>{post.content}</p>
             <button onClick={handleView}>View</button>
-            <button onClick={handleEdit}>Edit</button>
+            <button onClick={() => onEdit(post)}>Edit</button>
             <button onClick={() => onDelete(post.id) }>Delete</button>
         </article>
     );
