@@ -6,6 +6,13 @@ function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
     const [content, setContent] = useState(editingPost?.content ?? '')
     const [image, setImage] = useState(null)
 
+    const isTitleValid = title.trim().length >= 5
+    const isContentValid = content.trim().length >= 5
+    const isImageValid = !!(image ?? editingPost?.image)
+
+    const isFormValid =
+        isTitleValid && isContentValid && isImageValid
+
     function handleImageChange(event) {
         const file = event.target.files[0]
         if (!file) {
@@ -17,9 +24,12 @@ function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
 
     function handleSubmit(event) {
         event.preventDefault()
+        if (!isFormValid) {
+            return
+        }
         const postData = {
-            title: title,
-            content: content,
+            title: title.trim(),
+            content: content.trim(),
             image: image ?? editingPost?.image ?? null,
         }
         if (editingPost) {
@@ -54,7 +64,7 @@ function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
                 onChange={e => setContent(e.target.value)}
             />
 
-            <button type="submit">
+            <button type="submit" disabled={!isFormValid}>
                 {editingPost ? 'Update Post' : 'Create Post'}
             </button>
 
