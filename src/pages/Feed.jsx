@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import {useState} from 'react'
 import Post from "../components/Post.jsx"
 import PostForm from "../components/PostForm.jsx"
 import Modal from "../components/Modal.jsx"
 
-function Feed({ posts, setPosts }) {
+function Feed({posts, setPosts}) {
     const [editingPost, setEditingPost] = useState(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
 

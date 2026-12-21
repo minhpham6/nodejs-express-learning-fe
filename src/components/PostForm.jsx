@@ -1,15 +1,31 @@
-import { useState } from 'react'
+import {useState} from 'react'
+import PostImage from "./PostImage.jsx"
 
 function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
     const [title, setTitle] = useState(editingPost?.title ?? '')
     const [content, setContent] = useState(editingPost?.content ?? '')
+    const [image, setImage] = useState(null)
+
+    function handleImageChange(event) {
+        const file = event.target.files[0]
+        if (!file) {
+            return
+        }
+
+        setImage(file)
+    }
 
     function handleSubmit(event) {
         event.preventDefault()
+        const postData = {
+            title: title,
+            content: content,
+            image: image ?? editingPost?.image ?? null,
+        }
         if (editingPost) {
-            onUpdate({title, content})
+            onUpdate(postData)
         } else {
-            onCreate({title, content})
+            onCreate(postData)
         }
     }
 
@@ -19,6 +35,17 @@ function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
+            />
+
+            <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+            />
+
+            <PostImage
+                image={image ?? editingPost?.image}
+                alt="Preview"
             />
 
             <textarea

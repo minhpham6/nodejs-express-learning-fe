@@ -1,7 +1,7 @@
-import { createPortal } from 'react-dom'
-import { useRef, useEffect } from 'react'
+import {createPortal} from 'react-dom'
+import {useRef, useEffect} from 'react'
 
-function Modal({ children, onClose }) {
+function Modal({children, onClose}) {
     const dialogRef = useRef(null)
 
     useEffect(() => {
@@ -12,7 +12,7 @@ function Modal({ children, onClose }) {
 
     return createPortal(
         <dialog ref={dialogRef} onCancel={onClose}>
-            { children }
+            {children}
         </dialog>,
         document.getElementById('modal-root')
     )
