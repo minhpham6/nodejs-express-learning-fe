@@ -1,42 +1,36 @@
-import { useState } from 'react';
-import Post from "../components/Post.jsx";
-import PostForm from "../components/PostForm.jsx";
+import { useState } from 'react'
+import Post from "../components/Post.jsx"
+import PostForm from "../components/PostForm.jsx"
 
-function Feed() {
-    const [posts, setPosts] = useState([
-        { id: 1, title: "First Post", author: "Alexander", content: "Lorem Ipsum 1" },
-        { id: 2, title: "Second Post", author: "William", content: "Lorem Ipsum 2" },
-        { id: 3, title: "Third Post", author: "Robert", content: "Lorem Ipsum 3" },
-    ]);
-
-    const [editingPost, setEditingPost] = useState(null);
+function Feed({ posts, setPosts }) {
+    const [editingPost, setEditingPost] = useState(null)
 
     function handleEditPost(post) {
-        setEditingPost(post);
+        setEditingPost(post)
     }
 
     function handleUpdatePost(postData) {
         setPosts(prevPosts =>
             prevPosts.map(post =>
-                post.id === editingPost.id ? { ...post, ...postData } : post
+                post.id === editingPost.id ? {...post, ...postData} : post
             )
-        );
+        )
 
-        setEditingPost(null);
+        setEditingPost(null)
     }
 
     function handleCancelEdit() {
-        setEditingPost(null);
+        setEditingPost(null)
     }
 
     function handleDeletePost(postId) {
         if (editingPost?.id === postId) {
-            handleEditPost();
+            handleCancelEdit()
         }
 
         setPosts(prevPosts =>
             prevPosts.filter((post) => post.id !== postId)
-        );
+        )
     }
 
     function handleCreatePost(postData) {
@@ -44,9 +38,9 @@ function Feed() {
             id: crypto.randomUUID(),
             author: 'Minh',
             ...postData,
-        };
+        }
 
-        setPosts((prevPosts) => [newPost, ...prevPosts]);
+        setPosts((prevPosts) => [newPost, ...prevPosts])
     }
 
     const postElements = posts.map((post) => (
@@ -56,7 +50,7 @@ function Feed() {
             onDelete={handleDeletePost}
             onEdit={handleEditPost}
         />
-    ));
+    ))
 
     return (
         <section>
@@ -69,7 +63,7 @@ function Feed() {
             />
             {posts.length > 0 ? postElements : <p>No posts found!</p>}
         </section>
-    );
+    )
 }
 
-export default Feed;
+export default Feed

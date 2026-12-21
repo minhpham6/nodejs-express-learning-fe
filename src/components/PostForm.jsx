@@ -1,17 +1,17 @@
-import {useState} from 'react';
+import { useState } from 'react'
 
 function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
-    const [title, setTitle] = useState(editingPost?.title ?? '');
-    const [content, setContent] = useState(editingPost?.content ?? '');
+    const [title, setTitle] = useState(editingPost?.title ?? '')
+    const [content, setContent] = useState(editingPost?.content ?? '')
 
     function handleSubmit(event) {
-        event.preventDefault();
+        event.preventDefault()
         if (editingPost) {
-            onUpdate({title, content});
+            onUpdate({title, content})
         } else {
-            onCreate({title, content});
-            setTitle('');
-            setContent('');
+            onCreate({title, content})
+            setTitle('')
+            setContent('')
         }
     }
 
@@ -32,7 +32,7 @@ function PostForm({onCreate, onUpdate, onCancel, editingPost}) {
             </button>
             {editingPost && <button type="button" onClick={onCancel}>Cancel</button>}
         </form>
-    );
+    )
 }
 
-export default PostForm;
+export default PostForm
