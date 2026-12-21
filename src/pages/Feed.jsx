@@ -1,36 +1,20 @@
 import { useState } from 'react'
 import Post from "../components/Post.jsx"
 import PostForm from "../components/PostForm.jsx"
+import Modal from "../components/Modal.jsx"
 
 function Feed({ posts, setPosts }) {
     const [editingPost, setEditingPost] = useState(null)
+    const [isModalOpen, setIsModalOpen] = useState(false)
 
-    function handleEditPost(post) {
-        setEditingPost(post)
-    }
-
-    function handleUpdatePost(postData) {
-        setPosts(prevPosts =>
-            prevPosts.map(post =>
-                post.id === editingPost.id ? {...post, ...postData} : post
-            )
-        )
-
+    function handleNewPost() {
         setEditingPost(null)
+        setIsModalOpen(true)
     }
 
-    function handleCancelEdit() {
+    function handleCloseModal() {
         setEditingPost(null)
-    }
-
-    function handleDeletePost(postId) {
-        if (editingPost?.id === postId) {
-            handleCancelEdit()
-        }
-
-        setPosts(prevPosts =>
-            prevPosts.filter((post) => post.id !== postId)
-        )
+        setIsModalOpen(false)
     }
 
     function handleCreatePost(postData) {
@@ -41,6 +25,33 @@ function Feed({ posts, setPosts }) {
         }
 
         setPosts((prevPosts) => [newPost, ...prevPosts])
+
+        handleCloseModal()
+    }
+
+    function handleEditPost(post) {
+        setEditingPost(post)
+        setIsModalOpen(true)
+    }
+
+    function handleUpdatePost(postData) {
+        setPosts(prevPosts =>
+            prevPosts.map(post =>
+                post.id === editingPost.id ? {...post, ...postData} : post
+            )
+        )
+
+        handleCloseModal()
+    }
+
+    function handleDeletePost(postId) {
+        if (editingPost?.id === postId) {
+            handleCloseModal()
+        }
+
+        setPosts(prevPosts =>
+            prevPosts.filter((post) => post.id !== postId)
+        )
     }
 
     const postElements = posts.map((post) => (
@@ -54,13 +65,18 @@ function Feed({ posts, setPosts }) {
 
     return (
         <section>
-            <PostForm
-                key={editingPost?.id ?? "create"}
-                onCreate={handleCreatePost}
-                onUpdate={handleUpdatePost}
-                onCancel={handleCancelEdit}
-                editingPost={editingPost}
-            />
+            <button onClick={handleNewPost}>New Post</button>
+            {isModalOpen && (
+                <Modal onClose={handleCloseModal}>
+                    <PostForm
+                        onCreate={handleCreatePost}
+                        onUpdate={handleUpdatePost}
+                        onCancel={handleCloseModal}
+                        editingPost={editingPost}
+                    />
+                </Modal>
+            )}
+
             {posts.length > 0 ? postElements : <p>No posts found!</p>}
         </section>
     )
