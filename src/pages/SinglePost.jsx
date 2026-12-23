@@ -1,11 +1,35 @@
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router";
 import PostContent from "../components/PostContent.jsx";
 import styles from "./SinglePost.module.css";
 
-function SinglePost({ posts }) {
+function SinglePost() {
   const { postId } = useParams();
-  const post = posts.find((post) => String(post.id) === postId);
+  const [post, setPost] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    fetch(`http://localhost:3000/feed/post/${postId}`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch post.");
+        }
+
+        return res.json();
+      })
+      .then((data) => {
+        setPost(data.post);
+      })
+      .catch((err) => console.log(err))
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [postId]);
+
+  if (isLoading) {
+    return <p>Loading...</p>;
+  }
+  
   return (
     <main className={styles.page}>
       <Link to="/" className={styles.back}>

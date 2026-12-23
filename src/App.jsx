@@ -11,7 +11,7 @@ function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Feed posts={posts} setPosts={setPosts} />} />
-        <Route path="/posts/:postId" element={<SinglePost posts={posts} />} />
+        <Route path="/posts/:postId" element={<SinglePost />} />
       </Routes>
     </>
   );
