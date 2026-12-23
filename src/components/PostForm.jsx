@@ -1,6 +1,8 @@
 import { useState } from "react";
 import PostImage from "./PostImage.jsx";
 
+import styles from "./PostForm.module.css";
+
 function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
   const [title, setTitle] = useState(editingPost?.title ?? "");
   const [content, setContent] = useState(editingPost?.content ?? "");
@@ -39,31 +41,47 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <h2 id="post-heading">{editingPost ? "Edit Post" : "New Post"}</h2>
+      <label>
+        Title
+        <input
+          type="text"
+          placeholder="Add a title (at least 5 characters)"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </label>
 
-      <input type="file" accept="image/*" onChange={handleImageChange} />
+      <label>
+        Image
+        <input type="file" accept="image/*" onChange={handleImageChange} />
+      </label>
 
-      <PostImage image={image ?? editingPost?.image} alt="Preview" />
+      {!image && typeof editingPost?.image === "string" && editingPost.image ? (
+        <img src={editingPost.image} alt="Preview" />
+      ) : (
+        <PostImage image={image ?? editingPost?.image} alt="Preview" />
+      )}
 
-      <textarea
-        cols={30}
-        rows={10}
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-      />
+      <label>
+        Content
+        <textarea
+          rows={5}
+          placeholder="What's on your mind? (at least 5 characters)"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+        />
+      </label>
 
-      <button type="submit" disabled={!isFormValid}>
-        {editingPost ? "Update Post" : "Create Post"}
-      </button>
-
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
+      <div className={styles.actions}>
+        <button type="button" className={styles.cancel} onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="primary" disabled={!isFormValid}>
+          {editingPost ? "Update Post" : "Create Post"}
+        </button>
+      </div>
     </form>
   );
 }

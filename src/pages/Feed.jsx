@@ -3,6 +3,8 @@ import Post from "../components/Post.jsx";
 import PostForm from "../components/PostForm.jsx";
 import Modal from "../components/Modal.jsx";
 
+import styles from "./Feed.module.css";
+
 function Feed({ posts, setPosts }) {
   const [editingPost, setEditingPost] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -88,8 +90,16 @@ function Feed({ posts, setPosts }) {
   ));
 
   return (
-    <section>
-      <button onClick={handleNewPost}>New Post</button>
+    <main className={styles.feed}>
+      <div className={styles.toolbar}>
+        <h1>Feed</h1>
+        <button className="primary" onClick={handleNewPost}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+          New Post
+        </button>
+      </div>
       {isModalOpen && (
         <Modal onClose={handleCloseModal}>
           <PostForm
@@ -101,8 +111,16 @@ function Feed({ posts, setPosts }) {
         </Modal>
       )}
 
-      {posts.length > 0 ? postElements : <p>No posts found!</p>}
-    </section>
+      {posts.length > 0 ? (
+        postElements
+      ) : (
+        <section className={`card ${styles.empty}`}>
+          <img src="/empty-feed.svg" alt="" width="150" height="112" />
+          <h2>No posts yet</h2>
+          <p>Share your first post to get the conversation started.</p>
+        </section>
+      )}
+    </main>
   );
 }
 
