@@ -1,0 +1,26 @@
+.feed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.empty {
+  padding-block: clamp(3rem, 9vw, 5rem);
+  text-align: center;
+}
+
+.empty img {
+  margin-bottom: 1rem;
+}
+
+.empty p {
+  margin: 0.5rem auto 0;
+  max-width: 32ch;
+  color: var(--muted);
+}

@@ -1,0 +1,23 @@
+.back {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.page h2 {
+  font-size: clamp(1.5rem, 5vw, 1.875rem);
+}
+
+.page article p {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}

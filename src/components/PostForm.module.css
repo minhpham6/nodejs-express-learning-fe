@@ -1,0 +1,89 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  padding: var(--padding);
+}
+
+.form label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.form input,
+.form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+  border: 1px solid #ccd4e0;
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.form input:focus,
+.form textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--pale-blue);
+}
+
+.form input[type="file"] {
+  padding: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.form input::file-selector-button {
+  padding: 0.625rem;
+  margin-right: 0.75rem;
+  color: var(--blue);
+  background: var(--pale-blue);
+  border: none;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form input:hover::file-selector-button {
+  background: #dae9ff;
+}
+
+.form img {
+  width: 100%;
+  max-height: 12rem;
+  object-fit: contain;
+  background: #f5f7fb;
+  border-radius: 0.625rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--border);
+}
+
+.cancel {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding-inline: 1rem;
+}
+
+.cancel:hover {
+  background: #f5f7fb;
+}

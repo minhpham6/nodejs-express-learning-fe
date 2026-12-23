@@ -1,0 +1,16 @@
+.dialog {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  width: min(32rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.125rem;
+  box-shadow: 0 20px 70px #101b3840;
+}
+
+.dialog::backdrop {
+  background: rgb(16 27 50 / 48%);
+}

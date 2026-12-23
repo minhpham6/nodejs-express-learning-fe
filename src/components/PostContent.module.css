@@ -1,0 +1,42 @@
+.author {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.125rem;
+  font-size: 0.9375rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--pale-blue);
+  font-weight: 700;
+}
+
+.author time {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.body p {
+  margin-top: 0.5rem;
+  line-height: 1.65;
+  color: #39465b;
+  white-space: pre-wrap;
+}
+
+.body img {
+  display: block;
+  width: 100%;
+  max-height: 32rem;
+  object-fit: contain;
+  margin-top: 1rem;
+  background: #f5f7fb;
+  border-radius: 0.75rem;
+}
