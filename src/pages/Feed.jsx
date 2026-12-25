@@ -1,3 +1,4 @@
+import { useAuth } from "../AuthContext.js";
 import { api } from "../api.js";
 import { useState, useEffect, useRef } from "react";
 import Post from "../components/Post.jsx";
@@ -6,7 +7,9 @@ import Modal from "../components/Modal.jsx";
 
 import styles from "./Feed.module.css";
 
-function Feed({ posts, setPosts }) {
+function Feed() {
+  const { user, isAuthenticated, authApi } = useAuth();
+  const [posts, setPosts] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [refreshCount, setRefreshCount] = useState(0);
@@ -16,7 +19,6 @@ function Feed({ posts, setPosts }) {
   const [deleteError, setDeleteError] = useState("");
   const [editingPost, setEditingPost] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [canEdit, setCanEdit] = useState(false);
   const [busy, setBusy] = useState(false);
   const activeRequest = useRef(null);
 
@@ -32,7 +34,6 @@ function Feed({ posts, setPosts }) {
           return;
         }
 
-        setCanEdit(data.canEdit === true);
         setTotalPages(data.totalPages);
         // Deleting the last post on a page can put it past the end of the feed.
         const lastPage = Math.max(1, data.totalPages);
@@ -82,7 +83,7 @@ function Feed({ posts, setPosts }) {
   }
 
   async function handleSave({ title, content, image }) {
-    if (busy || !canEdit) return;
+    if (busy || !isAuthenticated) return;
     setBusy(true);
     setFormError("");
     const body = new FormData();
@@ -90,10 +91,13 @@ function Feed({ posts, setPosts }) {
     body.append("content", content);
     if (image) body.append("image", image);
     try {
-      await api(editingPost ? "/feed/post/" + editingPost._id : "/feed/post", {
-        method: editingPost ? "PUT" : "POST",
-        body,
-      });
+      await authApi(
+        editingPost ? "/feed/post/" + editingPost._id : "/feed/post",
+        {
+          method: editingPost ? "PUT" : "POST",
+          body,
+        },
+      );
       handleCloseModal();
       loadPage(editingPost ? currentPage : 1);
     } catch (error) {
@@ -106,14 +110,14 @@ function Feed({ posts, setPosts }) {
   async function handleDeletePost(postId) {
     if (
       busy ||
-      !canEdit ||
+      !isAuthenticated ||
       !window.confirm("Delete this post? This cannot be undone.")
     )
       return;
     setBusy(true);
     setDeleteError("");
     try {
-      await api("/feed/post/" + postId, { method: "DELETE" });
+      await authApi("/feed/post/" + postId, { method: "DELETE" });
       loadPage();
     } catch (error) {
       setDeleteError(error.message);
@@ -126,7 +130,7 @@ function Feed({ posts, setPosts }) {
     <Post
       key={post._id}
       post={post}
-      canEdit={canEdit}
+      isOwner={Boolean(user && user._id === post.creator?._id)}
       busy={busy}
       onDelete={handleDeletePost}
       onEdit={handleEditPost}
@@ -137,7 +141,7 @@ function Feed({ posts, setPosts }) {
     <main className={styles.feed}>
       <div className={styles.toolbar}>
         <h1>Feed</h1>
-        {canEdit && (
+        {isAuthenticated && (
           <button disabled={busy} className="primary" onClick={handleNewPost}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 4v16M4 12h16" />
@@ -147,7 +151,7 @@ function Feed({ posts, setPosts }) {
         )}
       </div>
       {busy && !isModalOpen && <p role="status">Deleting post...</p>}
-      {canEdit && isModalOpen && (
+      {isAuthenticated && isModalOpen && (
         <Modal
           onClose={(event) =>
             busy ? event.preventDefault() : handleCloseModal()
@@ -189,7 +193,7 @@ function Feed({ posts, setPosts }) {
           <section className={`card ${styles.empty}`}>
             <img src="/empty-feed.svg" alt="" width="150" height="112" />
             <h2>No posts yet</h2>
-            {canEdit && (
+            {isAuthenticated && (
               <p>Share your first post to get the conversation started.</p>
             )}
           </section>

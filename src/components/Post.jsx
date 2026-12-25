@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import PostContent from "./PostContent.jsx";
 import styles from "./Post.module.css";
 
-function Post({ post, canEdit, busy, onEdit, onDelete }) {
+function Post({ post, isOwner, busy, onEdit, onDelete }) {
   return (
     <article className="card">
       <PostContent post={post} />
@@ -14,7 +14,7 @@ function Post({ post, canEdit, busy, onEdit, onDelete }) {
           </svg>
           View
         </Link>
-        {canEdit && (
+        {isOwner && (
           <>
             <button disabled={busy} onClick={() => onEdit(post)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">

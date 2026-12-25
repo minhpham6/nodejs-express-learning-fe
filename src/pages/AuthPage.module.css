@@ -1,0 +1,87 @@
+.page {
+  max-width: 28rem;
+  margin-top: clamp(1.5rem, 7vh, 5rem);
+}
+.panel {
+  padding: clamp(1.15rem, 5vw, 2.25rem);
+}
+.panel h1 {
+  font-size: clamp(1.5rem, 5vw, 1.85rem);
+  letter-spacing: -0.04em;
+}
+.panel h1 + p,
+.panel small,
+.panel footer {
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+.panel form,
+.panel label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel form {
+  margin: 1.5rem 0;
+  gap: 1.05rem;
+}
+.panel label {
+  font-size: 0.94rem;
+  font-weight: 600;
+  gap: 0.4rem;
+}
+.panel input {
+  border: 1px solid #ccd4e0;
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  font-size: 1rem;
+}
+.panel input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--pale-blue);
+  border-color: var(--blue);
+}
+.panel small {
+  margin: 0;
+  font-size: 0.83rem;
+}
+.secret {
+  display: block;
+  position: relative;
+}
+.secret input {
+  padding-right: 4.5rem;
+}
+.secret button {
+  position: absolute;
+  right: 0.3rem;
+  top: 0;
+  height: 100%;
+  padding: 0 0.65rem;
+  font-size: 0.875rem;
+}
+.panel footer {
+  text-align: center;
+}
+.panel a,
+.secret button {
+  font-weight: 600;
+  color: var(--blue);
+}
+.success {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+  background: #eaf8ef;
+  color: #185a37;
+}
+
+.passwordField {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
+}

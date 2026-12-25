@@ -2,7 +2,7 @@ import { imageUrl } from "../api.js";
 import styles from "./PostContent.module.css";
 
 function PostContent({ post }) {
-  const name = post.creator?.name || post.author || "";
+  const name = post.creator?.name || "Unknown author";
   const initials = name
     .trim()
     .split(/\s+/)
