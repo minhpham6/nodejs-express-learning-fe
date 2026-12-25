@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import PostContent from "./PostContent.jsx";
 import styles from "./Post.module.css";
 
-function Post({ post, onEdit, onDelete }) {
+function Post({ post, canEdit, busy, onEdit, onDelete }) {
   return (
     <article className="card">
       <PostContent post={post} />
@@ -14,18 +14,26 @@ function Post({ post, onEdit, onDelete }) {
           </svg>
           View
         </Link>
-        <button onClick={() => onEdit(post)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4" />
-          </svg>
-          Edit
-        </button>
-        <button className={styles.delete} onClick={() => onDelete(post._id)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-          </svg>
-          Delete
-        </button>
+        {canEdit && (
+          <>
+            <button disabled={busy} onClick={() => onEdit(post)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4" />
+              </svg>
+              Edit
+            </button>
+            <button
+              disabled={busy}
+              className={styles.delete}
+              onClick={() => onDelete(post._id)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+              </svg>
+              Delete
+            </button>
+          </>
+        )}
       </footer>
     </article>
   );

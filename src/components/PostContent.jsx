@@ -1,3 +1,4 @@
+import { imageUrl } from "../api.js";
 import styles from "./PostContent.module.css";
 
 function PostContent({ post }) {
@@ -32,7 +33,7 @@ function PostContent({ post }) {
       </header>
       <h2>{post.title}</h2>
       <p>{post.content}</p>
-      <img src={`http://localhost:3000/${post.imageUrl}`} alt={post.title} />
+      <img src={imageUrl(post.imageUrl)} alt={post.title} />
     </div>
   );
 }

@@ -1,9 +1,10 @@
+import { imageUrl } from "../api.js";
 import { useState } from "react";
 import PostImage from "./PostImage.jsx";
 
 import styles from "./PostForm.module.css";
 
-function PostForm({ onCreate, onUpdate, onCancel, editingPost, error }) {
+function PostForm({ onSave, busy, onCancel, editingPost, error }) {
   const [title, setTitle] = useState(editingPost?.title ?? "");
   const [content, setContent] = useState(editingPost?.content ?? "");
   const [image, setImage] = useState(null);
@@ -16,16 +17,12 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost, error }) {
 
   function handleImageChange(event) {
     const file = event.target.files[0];
-    if (!file) {
-      return;
-    }
-
-    setImage(file);
+    setImage(file ?? null);
   }
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (!isFormValid) {
+    if (busy || !isFormValid) {
       return;
     }
     const postData = {
@@ -33,20 +30,17 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost, error }) {
       content: content.trim(),
       image,
     };
-    if (editingPost) {
-      onUpdate(postData);
-    } else {
-      onCreate(postData);
-    }
+    onSave(postData);
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form aria-busy={busy} className={styles.form} onSubmit={handleSubmit}>
       <h2 id="post-heading">{editingPost ? "Edit Post" : "New Post"}</h2>
       {error && <p role="alert">{error}</p>}
       <label>
         Title
         <input
+          disabled={busy}
           type="text"
           placeholder="Add a title (at least 5 characters)"
           value={title}
@@ -55,22 +49,25 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost, error }) {
       </label>
 
       <label>
-        Image
-        <input type="file" accept="image/*" onChange={handleImageChange} />
+        Image (JPEG, PNG or WebP, up to 5 MB)
+        <input
+          disabled={busy}
+          type="file"
+          accept="image/jpeg,image/jpg,image/png,image/webp"
+          onChange={handleImageChange}
+        />
       </label>
 
       {image ? (
         <PostImage image={image} alt="Preview" />
       ) : editingPost?.imageUrl ? (
-        <img
-          src={`http://localhost:3000/${editingPost.imageUrl}`}
-          alt="Preview"
-        />
+        <img src={imageUrl(editingPost.imageUrl)} alt="Preview" />
       ) : null}
 
       <label>
         Content
         <textarea
+          disabled={busy}
           rows={5}
           placeholder="What's on your mind? (at least 5 characters)"
           value={content}
@@ -79,11 +76,26 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost, error }) {
       </label>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.cancel} onClick={onCancel}>
+        <button
+          type="button"
+          disabled={busy}
+          className={styles.cancel}
+          onClick={onCancel}
+        >
           Cancel
         </button>
-        <button type="submit" className="primary" disabled={!isFormValid}>
-          {editingPost ? "Update Post" : "Create Post"}
+        <button
+          type="submit"
+          className="primary"
+          disabled={busy || !isFormValid}
+        >
+          {busy
+            ? image
+              ? "Uploading..."
+              : "Saving..."
+            : editingPost
+              ? "Update Post"
+              : "Create Post"}
         </button>
       </div>
     </form>

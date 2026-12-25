@@ -1,3 +1,4 @@
+import { api } from "../api.js";
 import { useState, useEffect, useRef } from "react";
 import Post from "../components/Post.jsx";
 import PostForm from "../components/PostForm.jsx";
@@ -15,6 +16,8 @@ function Feed({ posts, setPosts }) {
   const [deleteError, setDeleteError] = useState("");
   const [editingPost, setEditingPost] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [canEdit, setCanEdit] = useState(false);
+  const [busy, setBusy] = useState(false);
   const activeRequest = useRef(null);
 
   useEffect(() => {
@@ -24,18 +27,12 @@ function Feed({ posts, setPosts }) {
 
     async function fetchPosts() {
       try {
-        const res = await fetch(
-          `http://localhost:3000/feed/posts?page=${currentPage}`,
-          { signal },
-        );
-        if (!res.ok) {
-          throw new Error("Failed to fetch posts.");
-        }
-        const data = await res.json();
+        const data = await api(`/feed/posts?page=${currentPage}`, { signal });
         if (signal.aborted) {
           return;
         }
 
+        setCanEdit(data.canEdit === true);
         setTotalPages(data.totalPages);
         // Deleting the last post on a page can put it past the end of the feed.
         const lastPage = Math.max(1, data.totalPages);
@@ -46,9 +43,9 @@ function Feed({ posts, setPosts }) {
 
         setPosts(data.posts);
         setIsLoading(false);
-      } catch {
+      } catch (error) {
         if (!signal.aborted) {
-          setLoadError("Could not load posts. Please try again.");
+          setLoadError(error.message);
           setIsLoading(false);
         }
       }
@@ -79,73 +76,49 @@ function Feed({ posts, setPosts }) {
     setIsModalOpen(false);
   }
 
-  async function handleCreatePost(postData) {
-    setFormError("");
-    const formData = new FormData();
-    formData.append("title", postData.title);
-    formData.append("content", postData.content);
-    formData.append("image", postData.image);
-
-    try {
-      const res = await fetch("http://localhost:3000/feed/post", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        throw new Error("Failed to create post.");
-      }
-      handleCloseModal();
-      loadPage(1);
-    } catch {
-      setFormError("Could not create the post. Please try again.");
-    }
-  }
-
   function handleEditPost(post) {
     setEditingPost(post);
     setIsModalOpen(true);
   }
 
-  async function handleUpdatePost(postData) {
+  async function handleSave({ title, content, image }) {
+    if (busy || !canEdit) return;
+    setBusy(true);
     setFormError("");
-    const formData = new FormData();
-    formData.append("title", postData.title);
-    formData.append("content", postData.content);
-
-    if (postData.image) {
-      formData.append("image", postData.image);
-    }
-
+    const body = new FormData();
+    body.append("title", title);
+    body.append("content", content);
+    if (image) body.append("image", image);
     try {
-      const res = await fetch(
-        `http://localhost:3000/feed/post/${editingPost._id}`,
-        {
-          method: "PUT",
-          body: formData,
-        },
-      );
-      if (!res.ok) {
-        throw new Error("Failed to update post.");
-      }
+      await api(editingPost ? "/feed/post/" + editingPost._id : "/feed/post", {
+        method: editingPost ? "PUT" : "POST",
+        body,
+      });
       handleCloseModal();
-      loadPage();
-    } catch {
-      setFormError("Could not update the post. Please try again.");
+      loadPage(editingPost ? currentPage : 1);
+    } catch (error) {
+      setFormError(error.message);
+    } finally {
+      setBusy(false);
     }
   }
 
   async function handleDeletePost(postId) {
+    if (
+      busy ||
+      !canEdit ||
+      !window.confirm("Delete this post? This cannot be undone.")
+    )
+      return;
+    setBusy(true);
     setDeleteError("");
     try {
-      const res = await fetch(`http://localhost:3000/feed/post/${postId}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) {
-        throw new Error("Failed to delete post.");
-      }
+      await api("/feed/post/" + postId, { method: "DELETE" });
       loadPage();
-    } catch {
-      setDeleteError("Could not delete the post. Please try again.");
+    } catch (error) {
+      setDeleteError(error.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -153,6 +126,8 @@ function Feed({ posts, setPosts }) {
     <Post
       key={post._id}
       post={post}
+      canEdit={canEdit}
+      busy={busy}
       onDelete={handleDeletePost}
       onEdit={handleEditPost}
     />
@@ -162,18 +137,25 @@ function Feed({ posts, setPosts }) {
     <main className={styles.feed}>
       <div className={styles.toolbar}>
         <h1>Feed</h1>
-        <button className="primary" onClick={handleNewPost}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-          New Post
-        </button>
+        {canEdit && (
+          <button disabled={busy} className="primary" onClick={handleNewPost}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v16M4 12h16" />
+            </svg>
+            New Post
+          </button>
+        )}
       </div>
-      {isModalOpen && (
-        <Modal onClose={handleCloseModal}>
+      {busy && !isModalOpen && <p role="status">Deleting post...</p>}
+      {canEdit && isModalOpen && (
+        <Modal
+          onClose={(event) =>
+            busy ? event.preventDefault() : handleCloseModal()
+          }
+        >
           <PostForm
-            onCreate={handleCreatePost}
-            onUpdate={handleUpdatePost}
+            onSave={handleSave}
+            busy={busy}
             onCancel={handleCloseModal}
             editingPost={editingPost}
             error={formError}
@@ -207,7 +189,9 @@ function Feed({ posts, setPosts }) {
           <section className={`card ${styles.empty}`}>
             <img src="/empty-feed.svg" alt="" width="150" height="112" />
             <h2>No posts yet</h2>
-            <p>Share your first post to get the conversation started.</p>
+            {canEdit && (
+              <p>Share your first post to get the conversation started.</p>
+            )}
           </section>
         ))}
 
@@ -216,7 +200,7 @@ function Feed({ posts, setPosts }) {
           <button
             type="button"
             onClick={() => loadPage(currentPage - 1)}
-            disabled={isLoading || currentPage <= 1}
+            disabled={busy || isLoading || currentPage <= 1}
           >
             Previous
           </button>
@@ -226,7 +210,7 @@ function Feed({ posts, setPosts }) {
           <button
             type="button"
             onClick={() => loadPage(currentPage + 1)}
-            disabled={isLoading || currentPage >= totalPages}
+            disabled={busy || isLoading || currentPage >= totalPages}
           >
             Next
           </button>

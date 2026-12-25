@@ -121,3 +121,8 @@ svg {
 .primary:enabled:active {
   background: #153fa1;
 }
+
+[role="alert"] {
+  color: #aa273b;
+  overflow-wrap: anywhere;
+}
