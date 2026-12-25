@@ -10,8 +10,8 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
 
   const isTitleValid = title.trim().length >= 5;
   const isContentValid = content.trim().length >= 5;
-  const isImageValid = !!(image ?? editingPost?.image);
-
+  const isImageValid = !!(image ?? editingPost?.imageUrl);
+  
   const isFormValid = isTitleValid && isContentValid && isImageValid;
 
   function handleImageChange(event) {
@@ -31,7 +31,7 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
     const postData = {
       title: title.trim(),
       content: content.trim(),
-      image: image ?? editingPost?.image ?? null,
+      image,
     };
     if (editingPost) {
       onUpdate(postData);
@@ -58,11 +58,14 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
         <input type="file" accept="image/*" onChange={handleImageChange} />
       </label>
 
-      {!image && typeof editingPost?.image === "string" && editingPost.image ? (
-        <img src={editingPost.image} alt="Preview" />
-      ) : (
-        <PostImage image={image ?? editingPost?.image} alt="Preview" />
-      )}
+      {image ? (
+        <PostImage image={image} alt="Preview" />
+      ) : editingPost?.imageUrl ? (
+        <img
+          src={`http://localhost:3000/${editingPost.imageUrl}`}
+          alt="Preview"
+        />
+      ) : null}
 
       <label>
         Content

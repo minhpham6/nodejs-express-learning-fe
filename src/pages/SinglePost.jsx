@@ -29,7 +29,7 @@ function SinglePost() {
   if (isLoading) {
     return <p>Loading...</p>;
   }
-  
+
   return (
     <main className={styles.page}>
       <Link to="/" className={styles.back}>

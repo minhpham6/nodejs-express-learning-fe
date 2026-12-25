@@ -1,4 +1,3 @@
-import PostImage from "./PostImage.jsx";
 import styles from "./PostContent.module.css";
 
 function PostContent({ post }) {
@@ -33,11 +32,7 @@ function PostContent({ post }) {
       </header>
       <h2>{post.title}</h2>
       <p>{post.content}</p>
-      {typeof post.image === "string" && post.image ? (
-        <img src={post.image} alt={post.title} />
-      ) : (
-        <PostImage image={post.image} alt={post.title} />
-      )}
+      <img src={`http://localhost:3000/${post.imageUrl}`} alt={post.title} />
     </div>
   );
 }

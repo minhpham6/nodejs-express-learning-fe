@@ -34,15 +34,14 @@ function Feed({ posts, setPosts }) {
   }
 
   function handleCreatePost(postData) {
+    const formData = new FormData();
+    formData.append("title", postData.title);
+    formData.append("content", postData.content);
+    formData.append("image", postData.image);
+
     fetch("http://localhost:3000/feed/post", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: postData.title,
-        content: postData.content,
-      }),
+      body: formData,
     })
       .then((res) => {
         if (!res.ok) {
@@ -63,13 +62,36 @@ function Feed({ posts, setPosts }) {
   }
 
   function handleUpdatePost(postData) {
-    setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        post._id === editingPost._id ? { ...post, ...postData } : post,
-      ),
-    );
+    const formData = new FormData();
+    formData.append("title", postData.title);
+    formData.append("content", postData.content);
 
-    handleCloseModal();
+    if (postData.image) {
+      formData.append("image", postData.image);
+    }
+
+    fetch(`http://localhost:3000/feed/post/${editingPost._id}`, {
+      method: "PUT",
+      body: formData,
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to update post.");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setPosts((prevPosts) =>
+          prevPosts.map((post) =>
+            post._id === data.post._id ? data.post : post,
+          ),
+        );
+
+        handleCloseModal();
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }
 
   function handleDeletePost(postId) {
