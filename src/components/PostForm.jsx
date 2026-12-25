@@ -3,7 +3,7 @@ import PostImage from "./PostImage.jsx";
 
 import styles from "./PostForm.module.css";
 
-function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
+function PostForm({ onCreate, onUpdate, onCancel, editingPost, error }) {
   const [title, setTitle] = useState(editingPost?.title ?? "");
   const [content, setContent] = useState(editingPost?.content ?? "");
   const [image, setImage] = useState(null);
@@ -11,7 +11,7 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
   const isTitleValid = title.trim().length >= 5;
   const isContentValid = content.trim().length >= 5;
   const isImageValid = !!(image ?? editingPost?.imageUrl);
-  
+
   const isFormValid = isTitleValid && isContentValid && isImageValid;
 
   function handleImageChange(event) {
@@ -43,6 +43,7 @@ function PostForm({ onCreate, onUpdate, onCancel, editingPost }) {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <h2 id="post-heading">{editingPost ? "Edit Post" : "New Post"}</h2>
+      {error && <p role="alert">{error}</p>}
       <label>
         Title
         <input
